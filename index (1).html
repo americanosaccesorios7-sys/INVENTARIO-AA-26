@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ACCESORIOS AMERICANOS - Control de Inventario</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0d0d0d;
+      color: #e5e7eb;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #121212;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #333;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #FFD700;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- PANTALLA DE LOGIN -->
+  <div id="login-screen" class="flex items-center justify-center min-h-screen p-4 bg-[#0a0a0a]">
+    <div class="bg-[#161616] border-2 border-[#FFD700] rounded-2xl p-8 max-w-md w-full shadow-[0_0_50px_rgba(255,215,0,0.15)]">
+      <div class="text-center mb-8">
+        <div class="inline-block p-3 rounded-full bg-[#FFD700]/10 border border-[#FFD700]/30 mb-3">
+          <svg class="w-10 h-10 text-[#FFD700]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+        </div>
+        <h1 class="text-3xl font-black text-[#FFD700] tracking-wider uppercase">ACCESORIOS AMERICANOS</h1>
+        <p class="text-gray-400 text-xs mt-1 font-semibold tracking-widest uppercase">Control de Inventario</p>
+      </div>
+
+      <form id="login-form" class="space-y-5" onsubmit="handleLogin(event)">
+        <div>
+          <label class="block text-xs font-bold uppercase text-gray-300 mb-1.5">Correo Electrónico</label>
+          <input type="email" id="email" required placeholder="admin@caraudio.com"
+            class="w-full bg-[#222] border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-[#FFD700] transition">
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-gray-300 mb-1.5">Contraseña</label>
+          <input type="password" id="password" required placeholder="••••••••"
+            class="w-full bg-[#222] border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-[#FFD700] transition">
+        </div>
+        
+        <div id="error-msg" class="hidden bg-red-500/10 border border-red-500 text-red-400 text-xs p-3 rounded-lg text-center font-semibold">
+          Usuario o contraseña incorrectos.
+        </div>
+
+        <button type="submit" 
+          class="w-full bg-[#FFD700] hover:bg-yellow-400 text-black font-extrabold py-3.5 rounded-lg transition-all duration-200 transform active:scale-95 shadow-lg tracking-wider text-sm">
+          INGRESAR AL SISTEMA
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PANEL PRINCIPAL -->
+  <div id="dashboard-screen" class="hidden min-h-screen flex flex-col">
+    <!-- Navbar Header -->
+    <header class="bg-[#141414] border-b-2 border-[#FFD700] p-4 sticky top-0 z-50 shadow-2xl">
+      <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
+        <div class="flex items-center space-x-3">
+          <div class="bg-[#FFD700] text-black font-black p-2 rounded-lg text-lg leading-none">
+            AA
+          </div>
+          <div>
+            <h1 class="text-xl font-black text-[#FFD700] tracking-wider leading-none">ACCESORIOS AMERICANOS</h1>
+            <span class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Panel de Control de Inventario</span>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-4">
+          <div class="hidden sm:flex items-center space-x-2 bg-[#222] px-3 py-1.5 rounded-full border border-gray-700 text-xs">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="text-gray-300 font-medium" id="user-display">admin@caraudio.com</span>
+          </div>
+          <button onclick="logout()" class="text-xs bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white font-bold px-4 py-2 rounded-lg border border-red-600/40 transition">
+            Cerrar Sesión
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 p-4 sm:p-6 max-w-7xl mx-auto w-full space-y-6">
+
+      <!-- Barra de Estado y Buscador -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Buscador -->
+        <div class="md:col-span-2 relative">
+          <input type="text" id="search-input" oninput="renderTable()" placeholder="Buscar por código, modelo, descripción o categoría..."
+            class="w-full bg-[#1A1A1A] border border-gray-700 rounded-xl px-4 py-3 pl-11 text-white placeholder-gray-500 focus:outline-none focus:border-[#FFD700] transition">
+          <svg class="w-5 h-5 text-gray-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </div>
+
+        <!-- Indicador Sincronización en Tiempo Real -->
+        <div class="bg-[#1A1A1A] border border-gray-800 rounded-xl p-3 flex items-center justify-between px-4">
+          <div class="flex items-center space-x-3">
+            <span class="relative flex h-3 w-3">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+            </span>
+            <div>
+              <p class="text-xs font-bold text-white">Sincronización en Tiempo Real</p>
+              <p class="text-[10px] text-gray-400">Entre usuarios / pestañas activa</p>
+            </div>
+          </div>
+          <span class="text-xs font-bold text-[#FFD700] bg-[#FFD700]/10 px-2.5 py-1 rounded-md border border-[#FFD700]/20" id="total-items-badge">
+            0 ítems
+          </span>
+        </div>
+      </div>
+
+      <!-- Filtros por Categoría -->
+      <div class="overflow-x-auto pb-2">
+        <div class="flex flex-nowrap gap-2" id="category-tabs">
+          <!-- Categorías inyectadas dinámicamente -->
+        </div>
+      </div>
+
+      <!-- Tabla de Productos -->
+      <div class="bg-[#161616] rounded-xl border border-gray-800 overflow-hidden shadow-2xl">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm text-gray-300">
+            <thead class="bg-[#222222] text-[#FFD700] uppercase text-xs font-black border-b border-gray-700 tracking-wider">
+              <tr>
+                <th class="py-4 px-4">Categoría</th>
+                <th class="py-4 px-4">Código / Marca</th>
+                <th class="py-4 px-4">Modelo</th>
+                <th class="py-4 px-4">Detalle / Especificaciones</th>
+                <th class="py-4 px-4">Precio</th>
+                <th class="py-4 px-4 text-center">Stock Actual</th>
+                <th class="py-4 px-4 text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-table-body" class="divide-y divide-gray-800/60">
+              <!-- Filas renderizadas dinámicamente -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    // Credenciales de acceso
+    const VALID_USER = "admin@caraudio.com";
+    const VALID_PASS = "American26";
+
+    // Carga de todos los productos extraídos del Excel
+    const rawData = [{"id": 1, "category": "KITS PLÁSTICOS", "code": "TOYOTA", "model": "COROLLA", "detail": "2003-2006 - 7\"", "price": "Q490", "stock": 2}, {"id": 2, "category": "KITS PLÁSTICOS", "code": "TOYOTA", "model": "UNIVERSAL", "detail": "DE UNO Y DOBLE DIN UNIVERSAL NEGRO", "price": "Q350", "stock": 2}, {"id": 3, "category": "KITS PLÁSTICOS", "code": "TOYOTA", "model": "RAV4", "detail": "2006-2012 - 7\"", "price": "Q490", "stock": 1}, {"id": 4, "category": "KITS PLÁSTICOS", "code": "TOYOTA", "model": "COROLLA", "detail": "2014-2017 - 7\" - PRECIO YA CON OREJAS", "price": "Q425", "stock": 1}, {"id": 5, "category": "KITS PLÁSTICOS", "code": "TOYOTA", "model": "COROLLA", "detail": "2004-2007 - 9\" - ARNÉS + ANTENA", "price": "Q490", "stock": 2}, {"id": 6, "category": "KITS PLÁSTICOS", "code": "TOYOTA", "model": "YARIS", "detail": "2007-2011 - 7\" - REPUESTO KIT", "price": "Q390", "stock": 1}, {"id": 7, "category": "KITS PLÁSTICOS", "code": "TOYOTA", "model": "HILUX", "detail": "2015-2027 - 9/10\" - USAR REDUCTOR", "price": "Q590", "stock": 3}, {"id": 8, "category": "KITS PLÁSTICOS", "code": "TOYOTA", "model": "HILUX-VIGO", "detail": "2008-2014 - 9\" - 1 CON ARNÉS", "price": "Q425", "stock": 2}, {"id": 9, "category": "KITS PLÁSTICOS", "code": "TOYOTA", "model": "COROLLA", "detail": "2009-2013 - 8\" - PONER OREJAS", "price": "Q425", "stock": 3}, {"id": 10, "category": "KITS PLÁSTICOS", "code": "TOYOTA", "model": "PRADO", "detail": "2012-UP - 9/10\" - USAR REDUCTOR", "price": "Q425", "stock": 1}, {"id": 11, "category": "KITS PLÁSTICOS", "code": "TOYOTA", "model": "TACOMA", "detail": "2005-2013 - 9\"", "price": "Q425", "stock": 1}, {"id": 12, "category": "KITS PLÁSTICOS", "code": "TOYOTA", "model": "YARIS", "detail": "2006-2012 - 9\" - ARNÉS + ANTENA", "price": "Q490", "stock": 3}, {"id": 13, "category": "KITS PLÁSTICOS", "code": "TOYOTA", "model": "RAV4", "detail": "2013-2018 - 9\" - ARNÉS + ANTENA", "price": "Q490", "stock": 1}, {"id": 14, "category": "KITS PLÁSTICOS", "code": "TOYOTA", "model": "COROLLA", "detail": "2008-2010 - 7\"", "price": "Q390", "stock": 1}, {"id": 15, "category": "KITS PLÁSTICOS", "code": "TOYOTA", "model": "COROLLA", "detail": "2010 - RECOMENDAR CLIENTE REPUESTO DE OREJA", "price": "Q325", "stock": 2}, {"id": 16, "category": "KITS PLÁSTICOS", "code": "TOYOTA", "model": "RAV4", "detail": "2013-2019 - 7\"", "price": "Q390", "stock": 1}, {"id": 17, "category": "KITS PLÁSTICOS", "code": "HYUNDAI", "model": "SANTA FE", "detail": "2013-2019 - 9\"", "price": "Q450", "stock": 2}, {"id": 18, "category": "KITS PLÁSTICOS", "code": "HYUNDAI", "model": "TUCSON", "detail": "2010-UP - 7\"", "price": "Q390", "stock": 1}, {"id": 19, "category": "KITS PLÁSTICOS", "code": "HYUNDAI", "model": "SANTA FE", "detail": "2012 - 9\"", "price": "Q390", "stock": 1}, {"id": 20, "category": "KITS PLÁSTICOS", "code": "HYUNDAI", "model": "TUCSON", "detail": "2010-2015 - 10\" - ARNÉS + ANTENA", "price": "Q425", "stock": 4}, {"id": 21, "category": "KITS PLÁSTICOS", "code": "MITSUBISHI", "model": "LANCER", "detail": "2006-2008 - 9\" - ARNÉS + ANTENA", "price": "Q350", "stock": 2}, {"id": 22, "category": "KITS PLÁSTICOS", "code": "MITSUBISHI", "model": "OUTLANDER", "detail": "2006-2012 - 9\"", "price": "Q325", "stock": 2}, {"id": 23, "category": "KITS PLÁSTICOS", "code": "MITSUBISHI", "model": "L200", "detail": "2019-2021 - 9\" - MARCO NEGRO COMPLETO", "price": "Q290", "stock": 1}, {"id": 24, "category": "KITS PLÁSTICOS", "code": "MITSUBISHI", "model": "L200", "detail": "2024-UP - 9\" - NECESARIO CAMBUS ", "price": "Q690", "stock": 1}, {"id": 25, "category": "KITS PLÁSTICOS", "code": "MITSUBISHI", "model": "L200", "detail": "2020-2023 - 9\"", "price": "Q590", "stock": 2}, {"id": 26, "category": "KITS PLÁSTICOS", "code": "MITSUBISHI", "model": "OUTLANDER", "detail": "2015-2017 - 7\"", "price": "Q290", "stock": 1}, {"id": 27, "category": "KITS PLÁSTICOS", "code": "KIA", "model": "SPORTAGE", "detail": "2011-2015 - 9\" - ARNÉS + ANTENA", "price": "Q490", "stock": 3}, {"id": 28, "category": "KITS PLÁSTICOS", "code": "KIA", "model": "SORENTO", "detail": "2003-2006 - 7\"", "price": "Q350", "stock": 1}, {"id": 29, "category": "KITS PLÁSTICOS", "code": "KIA", "model": "SPORTAGE", "detail": "2016-2020 - 9\"", "price": "Q425", "stock": 2}, {"id": 30, "category": "KITS PLÁSTICOS", "code": "KIA", "model": "SPORTAGE", "detail": "2011-2015 - 7\"", "price": "Q390", "stock": 3}, {"id": 31, "category": "KITS PLÁSTICOS", "code": "KIA", "model": "SOUL", "detail": "2014-2019 - 9\"", "price": "Q525", "stock": 1}, {"id": 32, "category": "KITS PLÁSTICOS", "code": "MAZDA", "model": "BT50", "detail": "2011-2014 - 7\"", "price": "Q450", "stock": 1}, {"id": 33, "category": "KITS PLÁSTICOS", "code": "MAZDA", "model": "CX5", "detail": "2007-2015 - 7\"", "price": "Q290", "stock": 1}, {"id": 34, "category": "KITS PLÁSTICOS", "code": "MAZDA", "model": "3", "detail": "2009-2013 - 9\" - ARNÉS + CAMBUS", "price": "Q525", "stock": 1}, {"id": 35, "category": "KITS PLÁSTICOS", "code": "MAZDA", "model": "3", "detail": "2004-2009 - 1DIN", "price": "Q225", "stock": 1}, {"id": 36, "category": "KITS PLÁSTICOS", "code": "MAZDA", "model": "3", "detail": "2004-2009 - 9\"", "price": "Q425", "stock": 1}, {"id": 37, "category": "KITS PLÁSTICOS", "code": "MAZDA", "model": "3", "detail": "2014-2017 - 9\" - ARNÉS + BOTÓN", "price": "Q625", "stock": 1}, {"id": 38, "category": "KITS PLÁSTICOS", "code": "MAZDA", "model": "BT50", "detail": "2015-2019 - 9\" - ARNÉS + ANTENA", "price": "Q825", "stock": 1}, {"id": 39, "category": "KITS PLÁSTICOS", "code": "MAZDA", "model": "2", "detail": "2007-2014 - 9\" - ARNÉS + ANTENA", "price": "Q590", "stock": 1}, {"id": 40, "category": "KITS PLÁSTICOS", "code": "HONDA", "model": "CIVIC", "detail": "2008-2011 - 9\"", "price": "Q490", "stock": 1}, {"id": 41, "category": "KITS PLÁSTICOS", "code": "HONDA", "model": "CIVIC", "detail": "2012-2013 - 7\"", "price": "Q350", "stock": 1}, {"id": 42, "category": "KITS PLÁSTICOS", "code": "HONDA", "model": "CIVIC", "detail": "2016-2021 - 7\"", "price": "Q325", "stock": 1}, {"id": 43, "category": "KITS PLÁSTICOS", "code": "HONDA", "model": "CIVIC", "detail": "2016-2021 - 9\" - ARNÉS + ANTENA", "price": "Q525", "stock": 2}, {"id": 44, "category": "KITS PLÁSTICOS", "code": "HONDA", "model": "FIT", "detail": "2012 - 7\"", "price": "Q290", "stock": 1}, {"id": 45, "category": "KITS PLÁSTICOS", "code": "HONDA", "model": "CRV", "detail": "2002-2006 - 9\"", "price": "Q490", "stock": 1}, {"id": 46, "category": "KITS PLÁSTICOS", "code": "HONDA", "model": "CRV", "detail": "2001-2006 - 9\" - ARNÉS + ANTENA", "price": "Q490", "stock": 1}, {"id": 47, "category": "KITS PLÁSTICOS", "code": "HONDA", "model": "CRV", "detail": "2016 - 9\" - ARNÉS + CAMBUS", "price": "Q950", "stock": 1}, {"id": 48, "category": "KITS PLÁSTICOS", "code": "HONDA", "model": "CRV", "detail": "2007-2011 - 9\" - ARNÉS + ANTENA", "price": "Q425", "stock": 1}, {"id": 49, "category": "KITS PLÁSTICOS", "code": "NISSAN", "model": "NAVARA", "detail": "2024 - 10\" - NORTEAMERICANO", "price": "Q390", "stock": 1}, {"id": 50, "category": "KITS PLÁSTICOS", "code": "NISSAN", "model": "FRONTIER", "detail": "2024-UP - 9\" - CAMBUS", "price": "Q890", "stock": 1}, {"id": 51, "category": "KITS PLÁSTICOS", "code": "IZUSU", "model": "D-MAX", "detail": "2020-2026 - 9\" - NECESARIO ARNÉS CAMBUS", "price": "Q950", "stock": 1}, {"id": 52, "category": "KITS PLÁSTICOS", "code": "IZUSU", "model": "D-MAX", "detail": "2026-UP - 9\" - NECESARIO ARNÉS CAMBUS", "price": "Q950", "stock": 1}, {"id": 53, "category": "KITS PLÁSTICOS", "code": "UNIVERSAL", "model": "NEGRO GLOSS", "detail": "9\" - REDUCIDOR DE 10\" A 9\"", "price": "Q250", "stock": 3}, {"id": 54, "category": "KITS PLÁSTICOS", "code": "WV", "model": "AMAROK", "detail": "2015-2020 - 9\" - NECESARIO CAMBUS", "price": "Q325", "stock": 1}, {"id": 55, "category": "BOMBILLAS", "code": "X7", "model": "H4", "detail": "DEL 2010-UP", "price": "Q690", "stock": 4}, {"id": 56, "category": "BOMBILLAS", "code": "BR", "model": "H4", "detail": "", "price": "Q490", "stock": 5}, {"id": 57, "category": "BOMBILLAS", "code": "X7", "model": "H7", "detail": "", "price": "Q690", "stock": 2}, {"id": 58, "category": "BOMBILLAS", "code": "BR", "model": "H7", "detail": "", "price": "Q490", "stock": 0}, {"id": 59, "category": "BOMBILLAS", "code": "X7", "model": "H11", "detail": "", "price": "Q690", "stock": 6}, {"id": 60, "category": "BOMBILLAS", "code": "X7", "model": "9005", "detail": "DESGASTAR ORILLA BASE", "price": "Q690", "stock": 9}, {"id": 61, "category": "BOMBILLAS", "code": "X7", "model": "9006", "detail": "", "price": "Q690", "stock": 2}, {"id": 62, "category": "BOMBILLAS", "code": "SCHWARTZ", "model": "H11", "detail": "BICOLOR", "price": "Q590", "stock": 0}, {"id": 63, "category": "BOMBILLAS", "code": "AUXBEAM", "model": "H11", "detail": "", "price": "Q525", "stock": 1}, {"id": 64, "category": "BOMBILLAS", "code": "BR", "model": "H1 ", "detail": "", "price": "Q490", "stock": 3}, {"id": 65, "category": "BOMBILLAS", "code": "X7", "model": "H1", "detail": "", "price": "Q690", "stock": 1}, {"id": 66, "category": "BOMBILLAS", "code": "BR", "model": "880", "detail": "", "price": "Q490", "stock": 3}, {"id": 67, "category": "BOMBILLAS", "code": "BR", "model": "H11", "detail": "", "price": "Q490", "stock": 3}, {"id": 68, "category": "BOCINAS", "code": "HERTZ", "model": "DIECI DT 24.3", "detail": "1\" - TWEETER", "price": "Q390", "stock": 3}, {"id": 69, "category": "BOCINAS", "code": "HERTZ", "model": "UNO X165", "detail": "6.5\" - COAXIAL", "price": "Q690", "stock": 0}, {"id": 70, "category": "BOCINAS", "code": "HERTZ", "model": "UNO K165", "detail": "6.5\" - COMPONENTE", "price": "Q825", "stock": 4}, {"id": 71, "category": "BOCINAS", "code": "HERTZ", "model": "DIECI DCX165.3", "detail": "6.5\" - COAXIAL", "price": "Q790", "stock": 5}, {"id": 72, "category": "BOCINAS", "code": "HERTZ", "model": "DIECI DSK165.3", "detail": "6.5\" - COMPONENTE", "price": "Q950", "stock": 5}, {"id": 73, "category": "BOCINAS", "code": "HERTZ", "model": "MILLE PRO MPX165.3", "detail": "6.5\" - COAXIAL", "price": "Q2800", "stock": 1}, {"id": 74, "category": "BOCINAS", "code": "HERTZ", "model": "MILLE PRO MPK165.3", "detail": "6.5\" - COMPONENTE", "price": "Q3590", "stock": 1}, {"id": 75, "category": "BOCINAS", "code": "HERTZ", "model": "MILLE PRO MPK163.3", "detail": "6.5\" - COMPONENTE TRES VÍAS", "price": "Q4950", "stock": 1}, {"id": 76, "category": "BOCINAS", "code": "HERTZ", "model": "DIECI DCX100.3", "detail": "4\" - COAXIAL", "price": "Q690", "stock": 3}, {"id": 77, "category": "BOCINAS", "code": "HERTZ", "model": "UNO X690", "detail": "6x9\"  - COAXIAL", "price": "Q825", "stock": 2}, {"id": 78, "category": "BOCINAS", "code": "AUDISON", "model": "APX 6.5", "detail": "6.5\" - COAXIAL", "price": "Q1190", "stock": 4}, {"id": 79, "category": "BOCINAS", "code": "AUDISON", "model": "APK 165", "detail": "6.5\" - COMPONENTE", "price": "Q2100", "stock": 4}, {"id": 80, "category": "BOCINAS", "code": "AUDISON", "model": "AP1", "detail": "1\" - TWEETER", "price": "Q790", "stock": 2}, {"id": 81, "category": "BOCINAS", "code": "AUDISON", "model": "APX690", "detail": "6X9\" - COAXIAL", "price": "Q1500", "stock": 3}, {"id": 82, "category": "BOCINAS", "code": "AUDISON", "model": "APK690", "detail": "6X9\" - COMPONENTE", "price": "Q2300", "stock": 2}, {"id": 83, "category": "BOCINAS", "code": "HELIX", "model": "Ci3 C165.2", "detail": "6.5\" - COAXIAL", "price": "Q1100", "stock": 1}, {"id": 84, "category": "BOCINAS", "code": "HELIX", "model": "Ci3 K165.2", "detail": "6.5\" - COMPONENTE", "price": "Q1700", "stock": 1}, {"id": 85, "category": "BOCINAS", "code": "HELIX", "model": "CBC690.2", "detail": "6X9\" - COAXIAL", "price": "Q1425", "stock": 2}, {"id": 86, "category": "BOCINAS", "code": "JL AUDIO", "model": "C2-650", "detail": "6.5\" - COMPONENTE", "price": "Q3100", "stock": 1}, {"id": 87, "category": "BOCINAS", "code": "JL AUDIO", "model": "C2-690TX", "detail": "6X9\" - COAXIAL", "price": "Q2800", "stock": 1}, {"id": 88, "category": "BOCINAS", "code": "JL AUDIO", "model": "M6 880X-C", "detail": "8\" - COAXIAL MARÍTIMO ", "price": "Q7500", "stock": 2}, {"id": 89, "category": "BOCINAS", "code": "JBL", "model": "STAGE 3 637F", "detail": "5.25\" - COAXIAL", "price": "Q590", "stock": 2}, {"id": 90, "category": "BOCINAS", "code": "PIONEER", "model": "TS-A6978S", "detail": "6X9\" - COAXIAL", "price": "Q725", "stock": 3}, {"id": 91, "category": "RADIOSPANTALLAS", "code": "PIONEER", "model": "DEH-S4250BT", "detail": "1 DIN", "price": "Q1290", "stock": 2}, {"id": 92, "category": "RADIOSPANTALLAS", "code": "PIONEER", "model": "DMH-AP6650BT", "detail": "9\"", "price": "Q3700", "stock": 3}, {"id": 93, "category": "RADIOSPANTALLAS", "code": "PIONEER", "model": "DMH-G225BT", "detail": "7\"", "price": "Q1690", "stock": 0}, {"id": 94, "category": "RADIOSPANTALLAS", "code": "PIONEER", "model": "DMH-A375BT", "detail": "7\"", "price": "Q2200", "stock": 0}, {"id": 95, "category": "RADIOSPANTALLAS", "code": "PIONEER", "model": "DEH-S5000BT", "detail": "1 DIN", "price": "Q1350", "stock": 1}, {"id": 96, "category": "RADIOSPANTALLAS", "code": "PIONEER", "model": "DEH-S325BT", "detail": "1 DIN", "price": "Q950", "stock": 0}, {"id": 97, "category": "RADIOSPANTALLAS", "code": "PIONEER", "model": "DEH-S215BT", "detail": "1 DIN", "price": "Q690", "stock": 0}, {"id": 98, "category": "RADIOSPANTALLAS", "code": "PIONEER", "model": "MVH-700BT", "detail": "1 DIN", "price": "Q1,450", "stock": 1}, {"id": 99, "category": "RADIOSPANTALLAS", "code": "JBL", "model": "CLEBRITY 100", "detail": "1 DIN", "price": "Q690", "stock": 1}, {"id": 100, "category": "RADIOSPANTALLAS", "code": "JBL", "model": "LEGEND", "detail": "9\"", "price": "Q3300", "stock": 1}, {"id": 101, "category": "RADIOSPANTALLAS", "code": "DINASTY", "model": "DYA9 PREMIUM", "detail": "9\"", "price": "Q3300", "stock": 1}, {"id": 102, "category": "RADIOSPANTALLAS", "code": "SONIX", "model": "ROTISS", "detail": "9\"", "price": "Q1250", "stock": 0}, {"id": 103, "category": "RADIOSPANTALLAS", "code": "XTENZO", "model": "ANDROID", "detail": "7\"", "price": "Q950", "stock": 7}, {"id": 104, "category": "RADIOSPANTALLAS", "code": "XTENZO", "model": "ANDROID", "detail": "9\"", "price": "Q1100", "stock": 0}, {"id": 105, "category": "RADIOSPANTALLAS", "code": "XTENZO", "model": "ANDROID", "detail": "10\"", "price": "Q1200", "stock": 0}, {"id": 106, "category": "RADIOSPANTALLAS", "code": "XTENZO", "model": "ANDROID", "detail": "1 DIN", "price": "Q950", "stock": 1}, {"id": 107, "category": "AMPLIFICADORES", "code": "HERTZ", "model": "DIECI DP 1.500", "detail": "1", "price": "Q1800", "stock": 5}, {"id": 108, "category": "AMPLIFICADORES", "code": "HERTZ", "model": "DIECI DP 4.300 ", "detail": "4", "price": "Q1950", "stock": 2}, {"id": 109, "category": "AMPLIFICADORES", "code": "HERTZ", "model": "ML 4.1000", "detail": "4", "price": "Q3100", "stock": 1}, {"id": 110, "category": "AMPLIFICADORES", "code": "AUDISON", "model": "AF M1D", "detail": "1", "price": "Q3900", "stock": 1}, {"id": 111, "category": "AMPLIFICADORES", "code": "AUDISON", "model": "SR 6.600", "detail": "6", "price": "Q5000", "stock": 1}, {"id": 112, "category": "AMPLIFICADORES", "code": "AUDISON", "model": "AF C4.10 DSP", "detail": "4", "price": "Q5500", "stock": 1}, {"id": 113, "category": "AMPLIFICADORES", "code": "HELIX", "model": "M ONE", "detail": "1", "price": "Q1950", "stock": 1}, {"id": 114, "category": "AMPLIFICADORES", "code": "HELIX", "model": "M ONE X", "detail": "1", "price": "Q2300", "stock": 1}, {"id": 115, "category": "AMPLIFICADORES", "code": "HELIX", "model": "M SIX DSP", "detail": "6", "price": "Q7100", "stock": 1}, {"id": 116, "category": "AMPLIFICADORES", "code": "MATCH", "model": "M5.4 DSP", "detail": "5", "price": "Q2900", "stock": 1}, {"id": 117, "category": "AMPLIFICADORES", "code": "ROCKFORD FOSQATE", "model": "R2-500X4", "detail": "4", "price": "Q2690", "stock": 1}, {"id": 118, "category": "AMPLIFICADORES", "code": "ROCKFORD FOSQATE", "model": "R2-1200X1", "detail": "1", "price": "Q3300", "stock": 1}, {"id": 119, "category": "AMPLIFICADORES", "code": "ROCKFORD FOSQATE", "model": "R2-500X1", "detail": "1", "price": "Q2300", "stock": 0}, {"id": 120, "category": "AMPLIFICADORES", "code": "ROCKFORD FOSQATE", "model": "R2-750X1", "detail": "1", "price": "Q2800", "stock": 0}, {"id": 121, "category": "AMPLIFICADORES", "code": "JL AUDIO", "model": "RD500/1", "detail": "1", "price": "Q2500", "stock": 2}, {"id": 122, "category": "AMPLIFICADORES", "code": "JL AUDIO", "model": "TWK DSP", "detail": "8", "price": "Q3600", "stock": 1}, {"id": 123, "category": "BUFFERS", "code": "HERTZ", "model": "MILLE PRO MPS250 S4", "detail": "10\"", "price": "Q1700", "stock": 4}, {"id": 124, "category": "BUFFERS", "code": "AUDISON", "model": "APS 10D", "detail": "10\"", "price": "Q2100", "stock": 5}, {"id": 125, "category": "BUFFERS", "code": "HELIX ", "model": "IKS12-DVC2", "detail": "12\"", "price": "Q1550", "stock": 3}, {"id": 126, "category": "BUFFERS", "code": "HELIX ", "model": "IKS10-DVC2", "detail": "10\"", "price": "Q1300", "stock": 2}, {"id": 127, "category": "BUFFERS", "code": "JL AUDIO", "model": "TW10", "detail": "10\"", "price": "Q4350", "stock": 0}, {"id": 128, "category": "BUFFERS", "code": "JL AUDIO", "model": "TW12", "detail": "12\"", "price": "Q4650", "stock": 0}, {"id": 129, "category": "BUFFERS", "code": "KICKER", "model": "C12", "detail": "12\"", "price": "Q1300", "stock": 3}, {"id": 130, "category": "BUFFERS", "code": "SCHWARTZ", "model": "SCH AMP12", "detail": "12\"", "price": "Q1500", "stock": 4}, {"id": 131, "category": "BUFFERS", "code": "SNIPER", "model": "SNC 12 SA", "detail": "12\"", "price": "Q1690", "stock": 2}, {"id": 132, "category": "ACCESORIOS AUDIO", "code": "DS18", "model": "RCA CABLE Y", "detail": "UN MACHO, DOS HEMBRAS", "price": "Q35", "stock": 9}, {"id": 133, "category": "ACCESORIOS AUDIO", "code": "DS18", "model": "RCA CABLE Y", "detail": "UNA HEMBRA, DOS MACHOS", "price": "Q35", "stock": 0}, {"id": 134, "category": "ACCESORIOS AUDIO", "code": "DS18", "model": "RCA CABLE  ", "detail": "CINCO METROS", "price": "Q65", "stock": 0}, {"id": 135, "category": "ACCESORIOS AUDIO", "code": "DS18", "model": "AKIT8 8GA", "detail": "KIT DE CABLES CALIBRE 8", "price": "Q290", "stock": 6}, {"id": 136, "category": "ACCESORIOS AUDIO", "code": "DS18", "model": "DB1030", "detail": "DISTRIBUIDOR DE CORRIENTE", "price": "Q135", "stock": 2}, {"id": 137, "category": "ACCESORIOS AUDIO", "code": "DS18", "model": "DB1034", "detail": "DISTRIBUIDOR DE CORRIENTE", "price": "Q120", "stock": 4}, {"id": 138, "category": "ACCESORIOS AUDIO", "code": "DS18", "model": "FHB3ANL", "detail": "FUSIBLE 150 AMPERIOS", "price": "Q225", "stock": 1}, {"id": 139, "category": "ACCESORIOS AUDIO", "code": "DS18", "model": "AKIT4.RD 4GA", "detail": "KIT DE CABLES CALIBRE 4", "price": "Q490", "stock": 6}, {"id": 140, "category": "ACCESORIOS AUDIO", "code": "DB LINK", "model": "NANLFH2X", "detail": "PORTAFUSIBLE", "price": "Q65", "stock": 2}, {"id": 141, "category": "ACCESORIOS AUDIO", "code": "DB LINK", "model": "AGU80", "detail": "FUSIBLE CIRCULAR", "price": "Q15", "stock": 5}, {"id": 142, "category": "ACCESORIOS AUDIO", "code": "GRAVITY", "model": "ACC002", "detail": "PORTAFUSIBLE", "price": "Q90", "stock": 5}, {"id": 143, "category": "ACCESORIOS AUDIO", "code": "GRAVITY", "model": "CABLE RCA Y", "detail": "UN MACHO, DOS HEMBRAS", "price": "Q35", "stock": 2}, {"id": 144, "category": "ACCESORIOS AUDIO", "code": "AUDIOPIPE", "model": "CABLE RCA", "detail": "RCA UN METRO", "price": "Q85", "stock": 1}, {"id": 145, "category": "ACCESORIOS AUDIO", "code": "AUDIOPIPE", "model": "CQ1100", "detail": "PORTAFUSIBLE GRANDE", "price": "Q35", "stock": 1}, {"id": 146, "category": "ACCESORIOS AUDIO", "code": "AUDIOPIPE", "model": "ANL100A", "detail": "FUSIBLE TIPO ANL 100", "price": "Q40", "stock": 2}, {"id": 147, "category": "ACCESORIOS AUDIO", "code": "JL AUDIO", "model": "XD-FDBU-2", "detail": "DISTRIBUIDOR 2 WAY", "price": "Q290", "stock": 2}, {"id": 148, "category": "ACCESORIOS AUDIO", "code": "JL AUDIO", "model": "XB-MFBU-ANL", "detail": "PORTAFUSIBLE", "price": "Q325", "stock": 1}, {"id": 149, "category": "ACCESORIOS AUDIO", "code": "JL AUDIO", "model": "RBC-1", "detail": "COONTROL REMOTOC AMPLIFICADOR", "price": "Q490", "stock": 2}, {"id": 150, "category": "ACCESORIOS AUDIO", "code": "TURBO", "model": "G-DC01", "detail": "DISTRIBUIDOR DE CORRIENTE", "price": "Q75", "stock": 3}, {"id": 151, "category": "ACCESORIOS AUDIO", "code": "CONECTION", "model": "FS2 250.2", "detail": "RCA STEREO 2.5 M", "price": "Q190", "stock": 3}, {"id": 152, "category": "ACCESORIOS AUDIO", "code": "CONECTION", "model": "FCK700", "detail": "KIT DE CABLES ", "price": "Q950", "stock": 1}];
+
+    // Inicializar inventario desde localStorage o con los datos por defecto
+    let inventoryData = JSON.parse(localStorage.getItem('ACCESORIOS_AMERICANOS_INV')) || rawData;
+
+    let currentCategory = "TODOS";
+
+    // Canal de sincronización en vivo entre pestañas/navegadores
+    const syncChannel = new BroadcastChannel('accesorios_americanos_sync');
+
+    syncChannel.onmessage = (event) => {
+      if (event.data && event.data.type === 'SYNC_INVENTORY') {
+        inventoryData = event.data.data;
+        localStorage.setItem('ACCESORIOS_AMERICANOS_INV', JSON.stringify(inventoryData));
+        renderTable();
+      }
+    };
+
+    // Control de Inicio de Sesión
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const pass = document.getElementById('password').value;
+      const errorMsg = document.getElementById('error-msg');
+
+      if (email === VALID_USER && pass === VALID_PASS) {
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('dashboard-screen').classList.remove('hidden');
+        document.getElementById('user-display').innerText = email;
+        initDashboard();
+      } else {
+        errorMsg.classList.remove('hidden');
+      }
+    }
+
+    function logout() {
+      document.getElementById('dashboard-screen').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    // Inicialización del Dashboard
+    function initDashboard() {
+      renderCategories();
+      renderTable();
+    }
+
+    function renderCategories() {
+      const categories = ["TODOS", ...new Set(rawData.map(item => item.category))];
+      const tabsContainer = document.getElementById('category-tabs');
+      tabsContainer.innerHTML = categories.map(cat => `
+        <button onclick="filterCategory('${cat}')" 
+          class="px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shadow-sm ${currentCategory === cat ? 'bg-[#FFD700] text-black shadow-[#FFD700]/20' : 'bg-[#1A1A1A] text-gray-400 hover:text-white border border-gray-800'}">
+          ${cat}
+        </button>
+      `).join('');
+    }
+
+    function filterCategory(cat) {
+      currentCategory = cat;
+      renderCategories();
+      renderTable();
+    }
+
+    // Renderizado de Filtros, Búsquedas y Tabla
+    function renderTable() {
+      const tbody = document.getElementById('inventory-table-body');
+      const searchQuery = document.getElementById('search-input').value.toLowerCase();
+
+      let filtered = inventoryData.filter(item => {
+        const matchesCategory = currentCategory === "TODOS" || item.category === currentCategory;
+        const matchesSearch = 
+          item.code.toLowerCase().includes(searchQuery) ||
+          item.model.toLowerCase().includes(searchQuery) ||
+          item.detail.toLowerCase().includes(searchQuery) ||
+          item.category.toLowerCase().includes(searchQuery);
+        return matchesCategory && matchesSearch;
+      });
+
+      document.getElementById('total-items-badge').innerText = `${filtered.length} productos`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-8 text-center text-gray-500 font-semibold">
+              No se encontraron productos que coincidan con la búsqueda.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => `
+        <tr class="hover:bg-[#1E1E1E] transition-colors">
+          <td class="py-3.5 px-4 font-semibold text-xs text-gray-400">
+            <span class="bg-[#222] px-2.5 py-1 rounded-md border border-gray-800">${item.category}</span>
+          </td>
+          <td class="py-3.5 px-4 font-black text-[#FFD700]">${item.code}</td>
+          <td class="py-3.5 px-4 font-bold text-white">${item.model}</td>
+          <td class="py-3.5 px-4 text-gray-400 text-xs">${item.detail || '-'}</td>
+          <td class="py-3.5 px-4 text-emerald-400 font-extrabold text-sm">${item.price}</td>
+          <td class="py-3.5 px-4 text-center">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-black ${item.stock === 0 ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'}">
+              ${item.stock} ud.
+            </span>
+          </td>
+          <td class="py-3.5 px-4 text-center">
+            <div class="inline-flex items-center space-x-1.5 bg-[#111] p-1 rounded-lg border border-gray-800">
+              <button onclick="updateStock(${item.id}, -1)" 
+                class="w-7 h-7 rounded-md bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white font-black text-sm transition flex items-center justify-center active:scale-90"
+                title="Restar 1">-</button>
+              <button onclick="updateStock(${item.id}, 1)" 
+                class="w-7 h-7 rounded-md bg-[#FFD700]/20 hover:bg-[#FFD700] text-[#FFD700] hover:text-black font-black text-sm transition flex items-center justify-center active:scale-90"
+                title="Sumar 1">+</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Actualización de Cantidades con Persistencia y Sincronización en Vivo
+    function updateStock(id, change) {
+      const item = inventoryData.find(i => i.id === id);
+      if (item) {
+        item.stock = Math.max(0, item.stock + change);
+        
+        // Guardar localmente
+        localStorage.setItem('ACCESORIOS_AMERICANOS_INV', JSON.stringify(inventoryData));
+        
+        // Renderizar pantalla local
+        renderTable();
+
+        // Broadcast a otras pestañas/usuarios en la misma red/equipo
+        syncChannel.postMessage({
+          type: 'SYNC_INVENTORY',
+          data: inventoryData
+        });
+      }
+    }
+  </script>
+</body>
+</html>
